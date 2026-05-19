@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Certificado — Workshop Produtividade Administrativa com IA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #1e293b;
+  }
+  .container {
+    max-width: 820px;
+    margin: 20px auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%);
+    color: #fff;
+    padding: 40px 48px;
+    text-align: center;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .header p { opacity: .9; font-size: 15px; }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .content { padding: 40px 48px; }
+  .step { display: none; }
+  .step.active { display: block; }
+  label { display:block; font-weight:600; margin-bottom: 8px; color:#334155; }
+  input[type="text"], input[type="email"] {
+    width: 100%; padding: 14px 16px;
+    border: 2px solid #e2e8f0; border-radius: 10px;
+    font-size: 16px; transition: border-color .2s;
+  }
+  input[type="text"]:focus, input[type="email"]:focus { outline:none; border-color:#7c3aed; }
+  .field { margin-bottom: 20px; }
+  .hint { color:#64748b; font-size:13px; margin-top:6px; }
+  .btn {
+    display:inline-block;
+    background: linear-gradient(135deg,#1d4ed8,#7c3aed);
+    color:#fff; border:none;
+    padding: 14px 28px; border-radius: 10px;
+    font-size: 16px; font-weight: 600;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(124,58,237,.35); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-secondary { background: #e2e8f0; color:#1e293b; }
+  .btn-success { background: linear-gradient(135deg,#16a34a,#15803d); }
+  .info-card {
+    background:#f8fafc; border-left: 4px solid #7c3aed;
+    padding:16px 20px; border-radius:8px; margin: 20px 0;
+  }
+  .info-card strong { color:#1d4ed8; }
+  .question {
+    background:#f8fafc; border:2px solid #e2e8f0;
+    border-radius:12px; padding: 22px 24px; margin-bottom: 18px;
+  }
+  .question-num {
+    display:inline-block; background:#7c3aed; color:#fff;
+    width:30px; height:30px; border-radius:50%;
+    text-align:center; line-height:30px;
+    font-weight:700; margin-right:10px;
+  }
+  .question-text { font-weight:600; font-size:16px; margin-bottom: 16px; display:flex; align-items:center; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex; align-items: flex-start;
+    padding: 12px 14px; background:#fff;
+    border:2px solid #e2e8f0; border-radius:8px;
+    cursor:pointer; transition: all .15s;
+  }
+  .option:hover { border-color:#7c3aed; background:#faf5ff; }
+  .option input { margin-right:10px; margin-top:3px; accent-color:#7c3aed; }
+  .option.selected { border-color:#7c3aed; background:#faf5ff; }
+  .progress-bar {
+    width:100%; height:8px; background:#e2e8f0;
+    border-radius:4px; margin-bottom: 24px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%;
+    background: linear-gradient(90deg,#1d4ed8,#7c3aed);
+    transition: width .3s;
+  }
+  .progress-text { font-size:13px; color:#64748b; margin-bottom:6px; }
+  .result { text-align:center; padding: 30px 0; }
+  .result .score { font-size: 64px; font-weight: 800; margin: 16px 0; }
+  .result.pass .score { color:#16a34a; }
+  .result.fail .score { color:#dc2626; }
+  .result h2 { font-size: 28px; margin-bottom: 10px; }
+  .result p { color:#475569; font-size: 16px; margin-bottom: 12px; }
+  .feedback-list { text-align:left; margin: 24px 0; }
+  .feedback-item {
+    padding: 12px 16px; margin-bottom: 8px;
+    border-radius: 8px; font-size: 14px;
+  }
+  .feedback-item.correct { background:#dcfce7; color:#15803d; }
+  .feedback-item.wrong { background:#fee2e2; color:#991b1b; }
+  .actions { display:flex; gap:12px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+  .footer { text-align:center; padding:20px; color:#64748b; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="badge">CERTIFICAÇÃO ONLINE</div>
+    <h1>Workshop: Produtividade Administrativa com IA</h1>
+    <p>Avaliação Final &amp; Emissão de Certificado</p>
+  </div>
+  <div class="content">
+    <div class="step active" id="step-1">
+      <h2 style="margin-bottom:8px;">Bem-vindo!</h2>
+      <p style="color:#475569; margin-bottom:24px;">
+        Para receber seu certificado, preencha seu nome completo (exatamente como deve aparecer no certificado) e responda à avaliação final. É necessário acertar pelo menos <strong>8 das 10 questões</strong>.
+      </p>
+      <div class="field">
+        <label for="nome">Nome completo *</label>
+        <input type="text" id="nome" placeholder="Ex: Maria Aparecida da Silva" autocomplete="name" />
+        <div class="hint">Confira ortografia e acentuação — esse nome irá impresso no certificado.</div>
+      </div>
+      <div class="field">
+        <label for="email">E-mail (opcional)</label>
+        <input type="email" id="email" placeholder="seuemail@exemplo.com" autocomplete="email" />
+        <div class="hint">Usado apenas para o seu controle pessoal.</div>
+      </div>
+      <div class="info-card">
+        <strong>Sobre a avaliação:</strong> 10 questões de múltipla escolha sobre o conteúdo do workshop. Você pode revisar suas respostas antes de finalizar.
+      </div>
+      <div class="actions" style="justify-content:flex-end;">
+        <button class="btn" id="btn-start">Iniciar avaliação</button>
+      </div>
+    </div>
+    <div class="step" id="step-2">
+      <div class="progress-text"><span id="prog-text">Questão 1 de 10</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+      <div id="quiz-container"></div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="btn-back">Voltar</button>
+        <button class="btn btn-success" id="btn-submit">Finalizar avaliação</button>
+      </div>
+    </div>
+    <div class="step" id="step-3">
+      <div class="result" id="result-box">
+        <h2 id="result-title">Calculando resultado...</h2>
+        <div class="score" id="result-score">0/10</div>
+        <p id="result-message"></p>
+      </div>
+      <div class="feedback-list" id="feedback-list"></div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="btn-retry">Refazer avaliação</button>
+        <button class="btn btn-success" id="btn-pdf" style="display:none;">Baixar certificado em PDF</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Sistema de Certificação &copy; 2026</div>
+</div>
+<script>
+const CONFIG = {
+  workshop: {
+    nome: "Produtividade Administrativa com Inteligência Artificial",
+    cargaHoraria: "2 horas",
+    data: "20 de maio de 2025",
+    horario: "das 14h às 16h"
+  },
+  ministrante: {
+    nome: "Taissa Pedrini"
+  },
+  grade: [
+    { id: "M1", titulo: "O que é a Inteligência Artificial", desc: "Definição, fundamentos e exemplos de IA no dia a dia." },
+    { id: "M2", titulo: "Diferenças entre as Principais IAs", desc: "ChatGPT, Claude, Gemini e Copilot." },
+    { id: "M3", titulo: "ChatGPT na Prática", desc: "Primeiros passos e como escrever bons prompts." },
+    { id: "M4", titulo: "Claude IA", desc: "Forças do Claude e casos de uso corporativos." },
+    { id: "M5", titulo: "Uso do Claude no Dia a Dia", desc: "Anatomia do prompt, Skills e Conectores." },
+    { id: "M6", titulo: "Oficina Prática: Rotinas Administrativas", desc: "Atendimento, regulamentos, atas e financeiro." },
+    { id: "M7", titulo: "Banco de Prompts para Alta Produtividade", desc: "Modelos prontos e estratégia de reuso." },
+    { id: "M8", titulo: "Boas Práticas, Ética e Segurança", desc: "O que não enviar à IA, revisão e privacidade." }
+  ],
+  notaMinima: 8
+};
+
+const QUIZ = [
+  {
+    pergunta: "Qual é a definição correta de Inteligência Artificial (IA) apresentada no workshop?",
+    opcoes: [
+      "Um robô físico que substitui o trabalho humano completamente.",
+      "A área da computação que desenvolve sistemas capazes de realizar tarefas que normalmente exigiriam inteligência humana.",
+      "Um programa que só funciona com internet rápida e cálculos matemáticos.",
+      "Um banco de dados que armazena informações de funcionários."
+    ],
+    correta: 1
+  },
+  {
+    pergunta: "Qual ferramenta de IA é desenvolvida pela Anthropic e foi destacada como excelente para documentos longos e textos corporativos?",
+    opcoes: ["ChatGPT", "Gemini", "Claude", "Copilot"],
+    correta: 2
+  },
+  {
+    pergunta: "Qual IA está integrada nativamente ao Word, Excel e Outlook?",
+    opcoes: ["Gemini", "Claude", "ChatGPT", "Copilot"],
+    correta: 3
+  },
+  {
+    pergunta: "Quais são os 4 elementos da \"Anatomia de um Bom Prompt\" ensinados no Módulo 5?",
+    opcoes: [
+      "Pergunta, dúvida, exemplo e revisão.",
+      "Papel/Contexto, Tarefa, Detalhes e Formato.",
+      "Login, senha, comando e envio.",
+      "Saudação, agradecimento, pergunta e despedida."
+    ],
+    correta: 1
+  },
+  {
+    pergunta: "De acordo com o módulo de ética e segurança, qual destas informações NÃO deve ser enviada para a IA?",
+    opcoes: [
+      "Um rascunho de comunicado interno com nomes fictícios.",
+      "Um modelo em branco de ata de reunião.",
+      "CPF, RG e dados pessoais reais de clientes ou funcionários.",
+      "Um texto público disponível na internet."
+    ],
+    correta: 2
+  },
+  {
+    pergunta: "O que são as \"Skills\" da Claude apresentadas no Módulo 5?",
+    opcoes: [
+      "Jogos disponíveis dentro da plataforma para treinar prompts.",
+      "Versões pagas da Claude com mais recursos.",
+      "Instruções salvas para tarefas, com contexto e arquivos reutilizáveis, funcionando como um \"colega treinado\".",
+      "Um plugin que traduz prompts automaticamente para inglês."
+    ],
+    correta: 2
+  },
+  {
+    pergunta: "Qual é a \"Regra de Ouro\" para uso seguro da IA apresentada no workshop?",
+    opcoes: [
+      "Nunca confiar em nada que a IA escrever.",
+      "Sempre pagar pelas versões premium para ter respostas confiáveis.",
+      "Usar apenas em inglês para ter melhores resultados.",
+      "A IA é o rascunho, você é o revisor. Nunca envie sem verificar!"
+    ],
+    correta: 3
+  },
+  {
+    pergunta: "Para que servem os \"Conectores\" da Claude?",
+    opcoes: [
+      "Para conectar o computador à internet sem fio.",
+      "Para permitir que a Claude acesse aplicativos externos (Gmail, Drive, Slack etc.) e busque ou execute ações no contexto da conversa.",
+      "Para conectar duas contas Claude em uma só.",
+      "Para conectar um teclado externo ao notebook."
+    ],
+    correta: 1
+  },
+  {
+    pergunta: "Segundo o Módulo 4, qual destes diferenciais é destacado no Claude em relação ao ChatGPT para rotinas administrativas?",
+    opcoes: [
+      "Capacidade de processar textos longos (até cerca de 200 mil palavras) e analisar uploads de PDF e Word.",
+      "Geração de imagens em alta resolução a partir de prompts curtos.",
+      "Funciona apenas com pagamento mensal e somente em inglês.",
+      "Substitui completamente o uso de planilhas e editores de texto."
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Sobre Direitos Autorais e Transparência no uso da IA, qual é a postura correta?",
+    opcoes: [
+      "Publicar o conteúdo gerado pela IA exatamente como foi produzido, sem citar a origem.",
+      "Adaptar o conteúdo, revisar e, em contextos formais, informar quando foi auxiliado por IA.",
+      "Nunca usar conteúdo gerado por IA em ambiente de trabalho.",
+      "Atribuir todo o crédito à IA e remover seu nome do material."
+    ],
+    correta: 1
+  }
+];
+
+let respostas = new Array(QUIZ.length).fill(null);
+let dadosAluno = { nome: "", email: "" };
+
+const $ = sel => document.querySelector(sel);
+const showStep = n => {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  $('#step-' + n).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+$('#btn-start').addEventListener('click', () => {
+  const nome = $('#nome').value.trim();
+  if (nome.length < 5 || !nome.includes(' ')) {
+    alert('Por favor, informe seu nome COMPLETO (nome e sobrenome).');
+    $('#nome').focus();
+    return;
+  }
+  dadosAluno.nome = nome;
+  dadosAluno.email = $('#email').value.trim();
+  renderQuiz();
+  showStep(2);
+});
+
+function renderQuiz() {
+  const container = $('#quiz-container');
+  container.innerHTML = '';
+  QUIZ.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    let opcoesHtml = '';
+    q.opcoes.forEach((opt, j) => {
+      const checked = respostas[i] === j ? 'checked' : '';
+      opcoesHtml += '<label class="option" data-q="' + i + '" data-o="' + j + '">' +
+        '<input type="radio" name="q' + i + '" value="' + j + '" ' + checked + ' />' +
+        '<span>' + opt + '</span></label>';
+    });
+    div.innerHTML =
+      '<div class="question-text"><span class="question-num">' + (i+1) + '</span> ' + q.pergunta + '</div>' +
+      '<div class="options">' + opcoesHtml + '</div>';
+    container.appendChild(div);
+  });
+  container.addEventListener('change', e => {
+    if (e.target.type === 'radio') {
+      const q = +e.target.name.slice(1);
+      respostas[q] = +e.target.value;
+      const labels = container.querySelectorAll('.option[data-q="' + q + '"]');
+      labels.forEach(l => l.classList.toggle('selected', +l.dataset.o === respostas[q]));
+      updateProgress();
+    }
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const respondidas = respostas.filter(r => r !== null).length;
+  $('#prog-text').textContent = respondidas + ' de ' + QUIZ.length + ' questões respondidas';
+  $('#progress-fill').style.width = ((respondidas/QUIZ.length)*100) + '%';
+}
+
+$('#btn-back').addEventListener('click', () => showStep(1));
+
+$('#btn-submit').addEventListener('click', () => {
+  const naoRespondidas = respostas.findIndex(r => r === null);
+  if (naoRespondidas >= 0) {
+    alert('Você ainda não respondeu a questão ' + (naoRespondidas + 1) + '.');
+    return;
+  }
+  avaliarQuiz();
+  showStep(3);
+});
+
+function avaliarQuiz() {
+  let acertos = 0;
+  const feedback = QUIZ.map((q, i) => {
+    const acertou = respostas[i] === q.correta;
+    if (acertou) acertos++;
+    return { i: i, acertou: acertou, sua: respostas[i], correta: q.correta };
+  });
+  const score = acertos;
+  const passou = score >= CONFIG.notaMinima;
+  $('#result-box').className = 'result ' + (passou ? 'pass' : 'fail');
+  $('#result-title').textContent = passou ? 'Parabéns, você foi aprovado!' : 'Você não atingiu a nota mínima';
+  $('#result-score').textContent = score + '/10';
+  $('#result-message').innerHTML = passou
+    ? 'Você acertou <strong>' + score + ' de 10</strong> questões. Nota mínima exigida: <strong>' + CONFIG.notaMinima + '</strong>. Clique abaixo para gerar e baixar seu certificado em PDF.'
+    : 'Você acertou <strong>' + score + ' de 10</strong> questões. A nota mínima exigida é <strong>' + CONFIG.notaMinima + '</strong>. Revise o conteúdo e tente novamente.';
+  const fbContainer = $('#feedback-list');
+  fbContainer.innerHTML = '<h3 style="margin-bottom:12px;font-size:16px;">Detalhamento por questão:</h3>';
+  feedback.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'feedback-item ' + (f.acertou ? 'correct' : 'wrong');
+    div.innerHTML = f.acertou
+      ? 'Questão ' + (f.i+1) + ': correta'
+      : 'Questão ' + (f.i+1) + ': incorreta — resposta correta: <em>' + QUIZ[f.i].opcoes[f.correta] + '</em>';
+    fbContainer.appendChild(div);
+  });
+  $('#btn-pdf').style.display = passou ? 'inline-block' : 'none';
+  $('#btn-pdf').onclick = () => gerarCertificadoPDF(score);
+}
+
+$('#btn-retry').addEventListener('click', () => {
+  respostas = new Array(QUIZ.length).fill(null);
+  renderQuiz();
+  showStep(2);
+});
+
+function gerarCertificadoPDF(score) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+
+  // PAGINA 1 - FRENTE
+  doc.setFillColor(248, 250, 252);
+  doc.rect(0, 0, W, H, 'F');
+  doc.setDrawColor(29, 78, 216);
+  doc.setLineWidth(2);
+  doc.rect(8, 8, W-16, H-16);
+  doc.setDrawColor(124, 58, 237);
+  doc.setLineWidth(0.5);
+  doc.rect(12, 12, W-24, H-24);
+  drawCornerOrnaments(doc, W, H);
+
+  doc.setFillColor(29, 78, 216);
+  doc.rect(14, 14, W-28, 18, 'F');
+  doc.setFillColor(124, 58, 237);
+  doc.rect(14, 32, W-28, 4, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('CERTIFICAÇÃO DIGITAL', W/2, 22, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text(CONFIG.workshop.nome.toUpperCase(), W/2, 28, { align: 'center' });
+
+  doc.setTextColor(29, 78, 216);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(42);
+  doc.text('CERTIFICADO', W/2, 60, { align: 'center' });
+
+  doc.setFontSize(12);
+  doc.setTextColor(100, 116, 139);
+  doc.setFont('helvetica', 'normal');
+  doc.text('DE PARTICIPAÇÃO E APROVEITAMENTO', W/2, 68, { align: 'center' });
+
+  doc.setDrawColor(124, 58, 237);
+  doc.setLineWidth(0.8);
+  doc.line(W/2 - 30, 73, W/2 + 30, 73);
+
+  doc.setTextColor(51, 65, 85);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(13);
+  doc.text('Certificamos que', W/2, 88, { align: 'center' });
+
+  doc.setTextColor(29, 78, 216);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(28);
+  const nomeWrapped = doc.splitTextToSize(dadosAluno.nome.toUpperCase(), W - 60);
+  doc.text(nomeWrapped, W/2, 102, { align: 'center' });
+
+  doc.setDrawColor(124, 58, 237);
+  doc.setLineWidth(0.4);
+  doc.line(60, 108, W-60, 108);
+
+  doc.setTextColor(51, 65, 85);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(13);
+  const textoPrincipal =
+    'concluiu com aproveitamento o Workshop "' + CONFIG.workshop.nome + '", ' +
+    'realizado em ' + CONFIG.workshop.data + ', ' + CONFIG.workshop.horario + ', ' +
+    'com carga horária total de ' + CONFIG.workshop.cargaHoraria + ', ' +
+    'tendo obtido nota ' + score + '/10 na avaliação final.';
+  const linhasTexto = doc.splitTextToSize(textoPrincipal, W - 60);
+  doc.text(linhasTexto, W/2, 122, { align: 'center', lineHeightFactor: 1.5 });
+
+  const boxY = 152;
+  const boxH = 22;
+  doc.setFillColor(241, 245, 249);
+  doc.roundedRect(30, boxY, 70, boxH, 3, 3, 'F');
+  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CARGA HORÁRIA', 65, boxY + 7, { align: 'center' });
+  doc.setTextColor(29, 78, 216);
+  doc.setFontSize(14);
+  doc.text(CONFIG.workshop.cargaHoraria, 65, boxY + 16, { align: 'center' });
+
+  doc.setFillColor(241, 245, 249);
+  doc.roundedRect(113.5, boxY, 70, boxH, 3, 3, 'F');
+  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.text('DATA DE REALIZAÇÃO', 148.5, boxY + 7, { align: 'center' });
+  doc.setTextColor(29, 78, 216);
+  doc.setFontSize(11);
+  doc.text(CONFIG.workshop.data, 148.5, boxY + 15, { align: 'center' });
+
+  doc.setFillColor(241, 245, 249);
+  doc.roundedRect(197, boxY, 70, boxH, 3, 3, 'F');
+  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.text('NOTA OBTIDA', 232, boxY + 7, { align: 'center' });
+  doc.setTextColor(22, 163, 74);
+  doc.setFontSize(14);
+  doc.text(score + '/10', 232, boxY + 16, { align: 'center' });
+
+  const sigY = 182;
+  doc.setDrawColor(100, 116, 139);
+  doc.setLineWidth(0.3);
+  doc.line(W/2 - 50, sigY, W/2 + 50, sigY);
+  doc.setTextColor(51, 65, 85);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text(CONFIG.ministrante.nome, W/2, sigY + 6, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Ministrante', W/2, sigY + 12, { align: 'center' });
+
+  // PAGINA 2 - VERSO
+  doc.addPage('a4', 'landscape');
+  doc.setFillColor(248, 250, 252);
+  doc.rect(0, 0, W, H, 'F');
+  doc.setDrawColor(29, 78, 216);
+  doc.setLineWidth(2);
+  doc.rect(8, 8, W-16, H-16);
+  doc.setDrawColor(124, 58, 237);
+  doc.setLineWidth(0.5);
+  doc.rect(12, 12, W-24, H-24);
+
+  doc.setFillColor(29, 78, 216);
+  doc.rect(14, 14, W-28, 18, 'F');
+  doc.setFillColor(124, 58, 237);
+  doc.rect(14, 32, W-28, 4, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('CERTIFICAÇÃO DIGITAL', W/2, 22, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text('VERSO — CONTEÚDO PROGRAMÁTICO', W/2, 28, { align: 'center' });
+
+  doc.setTextColor(29, 78, 216);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.text('CONTEÚDO PROGRAMÁTICO', W/2, 50, { align: 'center' });
+  doc.setFontSize(11);
+  doc.setTextColor(100, 116, 139);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Workshop: ' + CONFIG.workshop.nome, W/2, 58, { align: 'center' });
+  doc.text('Carga horária: ' + CONFIG.workshop.cargaHoraria + '  |  ' + CONFIG.workshop.data, W/2, 64, { align: 'center' });
+
+  doc.setDrawColor(124, 58, 237);
+  doc.setLineWidth(0.6);
+  doc.line(W/2 - 40, 68, W/2 + 40, 68);
+
+  const startY = 78;
+  const colWidth = 130;
+  const rowHeight = 24;
+  const col1X = 20;
+  const col2X = 150;
+
+  CONFIG.grade.forEach((mod, i) => {
+    const col = i < 4 ? 0 : 1;
+    const row = i % 4;
+    const x = col === 0 ? col1X : col2X;
+    const y = startY + row * rowHeight;
+    doc.setFillColor(124, 58, 237);
+    doc.roundedRect(x, y, 15, 10, 2, 2, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text(mod.id, x + 7.5, y + 6.5, { align: 'center' });
+    doc.setTextColor(29, 78, 216);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text(mod.titulo, x + 19, y + 5);
+    doc.setTextColor(71, 85, 105);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    const descLines = doc.splitTextToSize(mod.desc, colWidth - 22);
+    doc.text(descLines, x + 19, y + 11);
+  });
+
+  const fY = 188;
+  doc.setDrawColor(100, 116, 139);
+  doc.setLineWidth(0.3);
+  doc.line(30, fY - 4, W - 30, fY - 4);
+
+  doc.setTextColor(51, 65, 85);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Participante: ' + dadosAluno.nome, 30, fY);
+  doc.text('Avaliação final: ' + score + '/10  •  Nota mínima exigida: ' + CONFIG.notaMinima + '/10', 30, fY + 4);
+  doc.text('Ministrante: ' + CONFIG.ministrante.nome, 30, fY + 8);
+
+  const codigo = gerarCodigoCertificado();
+  doc.text('Código do certificado: ' + codigo, W - 30, fY, { align: 'right' });
+  doc.text('Emitido em: ' + new Date().toLocaleDateString('pt-BR'), W - 30, fY + 4, { align: 'right' });
+  doc.text('Carga horária: ' + CONFIG.workshop.cargaHoraria, W - 30, fY + 8, { align: 'right' });
+
+  const nomeArquivo = 'Certificado_' + dadosAluno.nome.replace(/\s+/g, '_') + '.pdf';
+  doc.save(nomeArquivo);
+}
+
+function drawCornerOrnaments(doc, W, H) {
+  doc.setDrawColor(124, 58, 237);
+  doc.setLineWidth(0.8);
+  const s = 10;
+  doc.line(14, 20, 14+s, 20); doc.line(20, 14, 20, 14+s);
+  doc.line(W-14-s, 20, W-14, 20); doc.line(W-20, 14, W-20, 14+s);
+  doc.line(14, H-20, 14+s, H-20); doc.line(20, H-14-s, 20, H-14);
+  doc.line(W-14-s, H-20, W-14, H-20); doc.line(W-20, H-14-s, W-20, H-14);
+}
+
+function gerarCodigoCertificado() {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return 'CERT-' + ts + '-' + rnd;
+}
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                   
